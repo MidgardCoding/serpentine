@@ -1,0 +1,6 @@
+-mlongcalls
+-fno-builtin-memcpy
+-fno-builtin-memset
+-fno-builtin-bzero
+"-specs=C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/specs/picolibc.specs"
+-D__PICOLIBC_ERRNO_FUNCTION=__errno

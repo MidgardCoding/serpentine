@@ -1,0 +1,18 @@
+{
+  "idf.currentSetup": "C:\\esp\\v6.1.1\\esp-idf",
+  "idf.flashType": "JTAG",
+  "clangd.path": "C:\\Espressif\\tools\\esp-clangd\\esp-21.1.3_20260408\\esp-clangd\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=c:\\Users\\nonco\\Desktop\\ESP\\Serpentine\\esp_hid_device\\build"
+  ],
+  "C_Cpp.errorSquiggles": "disabled",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "idf.customExtraVars": {
+    "OPENOCD_USB_ADAPTER_LOCATION": "3-3.3.1"
+  },
+  "idf.port": "COM5"
+}

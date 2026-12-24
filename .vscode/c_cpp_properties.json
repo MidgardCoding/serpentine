@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "windowsSdkVersion": "10.0.26100.0",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "${default}",
+            "compilerPath": "E:/Coding/software/MSYS2/ucrt64/bin/gcc.exe",
+            "compileCommands": "c:\\Users\\nonco\\Desktop\\ESP\\Serpentine\\esp_hid_device\\build\\compile_commands.json"
+        }
+    ],
+    "version": 4
+}
