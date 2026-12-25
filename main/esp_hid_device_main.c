@@ -103,13 +103,18 @@ static volatile bool ble_connected = false;
 int16_t map_angle_to_axis(float angle)
 {
     const float max_angle = 35.0f;
+    const float deadband = 1.0f;
+
+    if (angle > -deadband && angle < deadband)
+        return 0;
 
     if (angle > max_angle)
         angle = max_angle;
     if (angle < -max_angle)
         angle = -max_angle;
 
-    return (int16_t)((angle / max_angle) * 32767.0f);
+    float magnitude = (fabsf(angle) - deadband) / (max_angle - deadband);
+    return (int16_t)((angle < 0.0f ? -magnitude : magnitude) * 32767.0f);
 }
 
 // ---------------------------------------------------------------------------
@@ -165,6 +170,21 @@ void mpu_task(void *pvParameters)
     uint8_t wake_command[] = {0x6B, 0x00};
     ESP_ERROR_CHECK(i2c_master_transmit(mpu_handle, wake_command, sizeof(wake_command), 1000));
 
+    // Configure accelerometer: ±2g
+    uint8_t accel_config[] = {0x1C, 0x00};
+    ESP_ERROR_CHECK(i2c_master_transmit(
+        mpu_handle, accel_config, sizeof(accel_config), 1000));
+
+    // Configure gyroscope: ±250 degrees/s
+    uint8_t gyro_config[] = {0x1B, 0x00};
+    ESP_ERROR_CHECK(i2c_master_transmit(
+        mpu_handle, gyro_config, sizeof(gyro_config), 1000));
+
+    // Configure digital low-pass filter
+    uint8_t filter_config[] = {0x1A, 0x03};
+    ESP_ERROR_CHECK(i2c_master_transmit(
+        mpu_handle, filter_config, sizeof(filter_config), 1000));
+
     uint8_t who_am_i = 0;
     esp_err_t err = read_register(mpu_handle, 0x75, &who_am_i);
 
@@ -177,7 +197,7 @@ void mpu_task(void *pvParameters)
         printf("WHO_AM_I read error: %s\n", esp_err_to_name(err));
     }
 
-    float roll, pitch_offset, pitch;
+    float roll, pitch;
 
     float roll_filtered = 0.0f;
     float pitch_filtered = 0.0f;
@@ -187,7 +207,18 @@ void mpu_task(void *pvParameters)
     const int CALIBRATION_SAMPLES = 80;
 
     float calibration_sum = 0.0f;
+    float calibration_sum_pitch = 0.0f;
+    float calibration_sum_gx = 0.0f;
+    float calibration_sum_gy = 0.0f;
+    float calibration_sum_gz = 0.0f;
+
     float neutral_roll = 0.0f;
+    float neutral_pitch = 0.0f;
+
+    // Gyroscope biases: hardcoded fallback, replaced by calibration below
+    float gx_bias_dps = -1.50f;
+    float gy_bias_dps = 3.35f;
+    float gz_bias_dps = 1.53f;
 
     int calibration_count = 0;
     bool calibrated = false;
@@ -222,29 +253,52 @@ void mpu_task(void *pvParameters)
 
         float roll_raw = atan2f(ay_g, az_g) * 180.0f / (float)M_PI;
 
+        float pitch_raw = atan2f(
+                              -ax_g,
+                              sqrtf(ay_g * ay_g + az_g * az_g)) *
+                          180.0f / M_PI;
+
         // Automatic neutral calibration
         if (!calibrated)
         {
             calibration_sum += roll_raw;
+            calibration_sum_pitch += pitch_raw;
             calibration_count++;
+
+            int16_t cgx = (int16_t)(((uint16_t)data[8] << 8) | data[9]);
+            int16_t cgy = (int16_t)(((uint16_t)data[10] << 8) | data[11]);
+            int16_t cgz = (int16_t)(((uint16_t)data[12] << 8) | data[13]);
+
+            calibration_sum_gx += cgx / 131.0f;
+            calibration_sum_gy += cgy / 131.0f;
+            calibration_sum_gz += cgz / 131.0f;
 
             if (calibration_count >= CALIBRATION_SAMPLES)
             {
                 neutral_roll = calibration_sum / CALIBRATION_SAMPLES;
-                calibrated = true;
+                neutral_pitch = calibration_sum_pitch / CALIBRATION_SAMPLES;
 
+                gx_bias_dps = calibration_sum_gx / CALIBRATION_SAMPLES;
+                gy_bias_dps = calibration_sum_gy / CALIBRATION_SAMPLES;
+                gz_bias_dps = calibration_sum_gz / CALIBRATION_SAMPLES;
+
+                calibrated = true;
                 filter_initialized = false;
 
-                printf("Calibration complete! Neutral roll: %.2f deg\n",
-                       neutral_roll);
+                printf(
+                    "Calibration complete! "
+                    "Neutral roll: %.2f deg | Neutral pitch: %.2f deg | "
+                    "Gyro bias: %.2f %.2f %.2f deg/s\n",
+                    neutral_roll,
+                    neutral_pitch,
+                    gx_bias_dps,
+                    gy_bias_dps,
+                    gz_bias_dps);
             }
 
             vTaskDelay(pdMS_TO_TICKS(25));
             continue;
         }
-
-        pitch_offset = -5.236;
-        pitch = atan2f(-ax_g, sqrtf(ay_g * ay_g + az_g * az_g)) * 180.0f / (float)M_PI;
 
         // Gyroscope
 
@@ -252,9 +306,7 @@ void mpu_task(void *pvParameters)
         int16_t gy = (int16_t)(((uint16_t)data[10] << 8) | data[11]);
         int16_t gz = (int16_t)(((uint16_t)data[12] << 8) | data[13]);
 
-        float gx_bias_dps = -1.50f;
-        float gy_bias_dps = 3.35f;
-        float gz_bias_dps = 1.53f;
+        // Gyroscope biases come from the neutral calibration above
 
         float gx_dps = gx / 131.0f - gx_bias_dps;
         float gy_dps = gy / 131.0f - gy_bias_dps;
@@ -262,7 +314,7 @@ void mpu_task(void *pvParameters)
 
         // Filter
         float roll_acc = roll_raw - neutral_roll;
-        float pitch_acc = atan2f(-ax_g, sqrtf(ay_g * ay_g + az_g * az_g)) * 180.0f / (float)M_PI - pitch_offset;
+        float pitch_acc = pitch_raw - neutral_pitch;
 
         int64_t now_us = esp_timer_get_time();
         float dt = (now_us - previous_time_us) / 1000000.0f;
@@ -298,19 +350,27 @@ void mpu_task(void *pvParameters)
         if (ble_connected)
         {
             int16_t steering = map_angle_to_axis(roll);
-            send_gamepad(steering, 0);
+            int16_t throttle = map_angle_to_axis(pitch);
+
+            send_gamepad(steering, throttle);
         }
 
         // Display values
 
-        printf("X=%.2f g  Y=%.2f g  Z=%.2f g  |  roll=%.2f deg  pitch=%.1f deg\n", ax_g, ay_g, az_g, roll, pitch);
+        printf(
+            "FILTERED: ROLL=%7.3f PITCH=%7.3f | "
+            "HID: X=%6d Y=%6d\n",
+            roll,
+            pitch,
+            map_angle_to_axis(roll),
+            map_angle_to_axis(pitch));
         printf("Raw data: %02X %02X %02X %02X %02X %02X\n",
                data[0], data[1], data[2], data[3], data[4], data[5]);
 
         printf("Gyro: X=%.2f Y=%.2f Z=%.2f deg/s\n",
                gx_dps, gy_dps, gz_dps);
 
-        vTaskDelay(pdMS_TO_TICKS(150));
+        vTaskDelay(pdMS_TO_TICKS(25));
     }
 }
 
