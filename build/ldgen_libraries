@@ -132,5 +132,9 @@ C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_driver_sp
 C:/esp/v6.1.1/esp-idf/components/bt/controller/lib_esp32c3_family/esp32s3/libbtdm_app.a
 C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_hid/libesp_hid.a
 C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/bt/libbt.a
+C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_hal_i2c/libesp_hal_i2c.a
+C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_driver_i2c/libesp_driver_i2c.a
+C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_hal_i2c/libesp_hal_i2c.a
 C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/main/libmain.a
 C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_hid/libesp_hid.a
+C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_driver_i2c/libesp_driver_i2c.a

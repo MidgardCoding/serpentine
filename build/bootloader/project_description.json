@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "bootloader",
-    "project_version":    "v6.1.1",
+    "project_version":    "v6.1.1-dirty",
     "project_path":       "C:/esp/v6.1.1/esp-idf/components/bootloader/subproject",
     "idf_path":           "C:/esp/v6.1.1/esp-idf",
     "build_dir":          "C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/bootloader",
@@ -11,7 +11,7 @@
     "app_elf":            "bootloader.elf",
     "app_bin":            "bootloader.bin",
     "build_type":         "flash_app",
-    "git_revision":       "v6.1.1",
+    "git_revision":       "v6.1.1-dirty",
     "target":             "esp32s3",
     "rev":                "",
     "min_rev":            "0",
@@ -19,7 +19,7 @@
     "phy_data_partition": "",
     "monitor_baud" :      "115200",
     "monitor_toolprefix": "xtensa-esp32s3-elf-",
-    "c_compiler":         "C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc.exe",
+    "c_compiler":         "C:/Users/nonco/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc.exe",
     "config_environment" : {
         "COMPONENT_KCONFIGS" : "C:/esp/v6.1.1/esp-idf/components/efuse/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_common/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_hw_support/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_libc/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_rom/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_security/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_stdio/Kconfig;C:/esp/v6.1.1/esp-idf/components/esp_system/Kconfig;C:/esp/v6.1.1/esp-idf/components/freertos/Kconfig;C:/esp/v6.1.1/esp-idf/components/hal/Kconfig;C:/esp/v6.1.1/esp-idf/components/log/Kconfig;C:/esp/v6.1.1/esp-idf/components/soc/Kconfig;C:/esp/v6.1.1/esp-idf/components/spi_flash/Kconfig",
         "COMPONENT_KCONFIGS_PROJBUILD" : "C:/esp/v6.1.1/esp-idf/components/bootloader/Kconfig.projbuild;C:/esp/v6.1.1/esp-idf/components/esp_app_format/Kconfig.projbuild;C:/esp/v6.1.1/esp-idf/components/esp_rom/Kconfig.projbuild;C:/esp/v6.1.1/esp-idf/components/esptool_py/Kconfig.projbuild;C:/esp/v6.1.1/esp-idf/components/partition_table/Kconfig.projbuild"

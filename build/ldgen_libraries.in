@@ -132,5 +132,9 @@ $<TARGET_FILE:__idf_esp_driver_spi>
 $<TARGET_FILE:bt_btdm_app>
 $<TARGET_FILE:idf::esp_hid>
 $<TARGET_FILE:__idf_bt>
+$<TARGET_FILE:idf::esp_hal_i2c>
+$<TARGET_FILE:idf::esp_driver_i2c>
+$<TARGET_FILE:__idf_esp_hal_i2c>
 $<TARGET_FILE:idf::main>
 $<TARGET_FILE:__idf_esp_hid>
+$<TARGET_FILE:__idf_esp_driver_i2c>

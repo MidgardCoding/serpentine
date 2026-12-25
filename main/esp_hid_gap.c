@@ -520,7 +520,6 @@ static esp_err_t start_bt_scan(uint32_t seconds)
 /*
  * BLE GAP
  * */
-extern void ble_hid_task_start_up(void);
 static void ble_gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_param_t *param)
 {
     switch (event) {
@@ -574,7 +573,6 @@ static void ble_gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_p
         } else {
             ESP_LOGI(TAG, "BLE GAP AUTH SUCCESS");
         }
-        ble_hid_task_start_up();
         break;
 
     case ESP_GAP_BLE_KEY_EVT: //shows the ble key info share with peer device to the user.
@@ -746,7 +744,6 @@ esp_err_t esp_hid_ble_gap_adv_start(void)
 #if CONFIG_BT_NIMBLE_ENABLED
 #define GATT_SVR_SVC_HID_UUID 0x1812
 
-extern void ble_hid_task_start_up(void);
 static struct ble_hs_adv_fields fields;
 
 esp_err_t esp_hid_ble_gap_adv_init(uint16_t appearance, const char *device_name)
@@ -859,7 +856,6 @@ nimble_hid_gap_event(struct ble_gap_event *event, void *arg)
         if (event->enc_change.status == 0) {
             rc = ble_gap_conn_find(event->enc_change.conn_handle, &desc);
             assert(rc == 0);
-            ble_hid_task_start_up();
         } else {
             ESP_LOGW(TAG, "encryption failed; waiting for disconnect/retry");
         }

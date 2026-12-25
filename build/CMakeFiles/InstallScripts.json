@@ -103,6 +103,8 @@
 		"C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/bt/esp_ble_audio/cmake_install.cmake",
 		"C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/bt/ble_profiles/cmake_install.cmake",
 		"C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_hid/cmake_install.cmake",
+		"C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_hal_i2c/cmake_install.cmake",
+		"C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/esp_driver_i2c/cmake_install.cmake",
 		"C:/Users/nonco/Desktop/ESP/Serpentine/esp_hid_device/build/esp-idf/main/cmake_install.cmake"
 	],
 	"Parallel" : false
